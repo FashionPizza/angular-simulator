@@ -1,0 +1,76 @@
+@if (product(); as p) {
+<article class="product-detail">
+  <p-button
+    label="Назад к товарам"
+    icon="pi pi-arrow-left"
+    severity="secondary"
+    text="true"
+    (onClick)="goBack()"
+  />
+
+  <div class="product-detail__layout">
+    <div class="product-detail__gallery">
+      <img class="product-detail__main-image" [src]="p.thumbnail" [alt]="p.title" />
+      <div class="product-detail__thumbs">
+        @for (image of p.images; track image) {
+        <img class="product-detail__thumb" [src]="image" [alt]="p.title" />
+        }
+      </div>
+    </div>
+
+    <div class="product-detail__info">
+      <h1 class="product-detail__title">{{ p.title }}</h1>
+      <div class="product-detail__meta">
+        <span class="product-detail__badge">{{ p.category }}</span>
+        @if (p.brand) {
+        <span class="product-detail__badge">{{ p.brand }}</span>
+        }
+        <span class="product-detail__badge"><i class="pi pi-star-fill"></i> {{ p.rating }}</span>
+        <span class="product-detail__badge">{{ p.availabilityStatus }}</span>
+      </div>
+
+      <p class="product-detail__description">{{ p.description }}</p>
+
+      <div class="product-detail__price-block">
+        <span class="product-detail__price"
+          >{{ p.price | currency: 'USD' : 'symbol' : '1.2-2' }}</span
+        >
+        <span class="product-detail__discount">−{{ p.discountPercentage }}%</span>
+        <span class="product-detail__stock">В наличии: {{ p.stock }}</span>
+      </div>
+
+      <div class="product-detail__cart">
+        <p-inputnumber
+          [ngModel]="quantity()"
+          (ngModelChange)="quantity.set($event ?? 1)"
+          [min]="1"
+          [max]="p.stock"
+        />
+        <p-button label="Добавить в корзину" icon="pi pi-shopping-cart" (onClick)="addToCart()" />
+      </div>
+
+      <ul class="product-detail__specs">
+        <li><span>Гарантия</span><span>{{ p.warrantyInformation }}</span></li>
+        <li><span>Доставка</span><span>{{ p.shippingInformation }}</span></li>
+        <li><span>Возврат</span><span>{{ p.returnPolicy }}</span></li>
+        <li><span>Минимальный заказ</span><span>{{ p.minimumOrderQuantity }}</span></li>
+        <li><span>Артикул</span><span>{{ p.sku }}</span></li>
+        <li>
+          <span>Габариты (Ш × В × Г)</span>
+          <span
+            >{{ p.dimensions.width }} × {{ p.dimensions.height }} × {{ p.dimensions.depth }}
+            см</span
+          >
+        </li>
+        <li><span>Вес</span><span>{{ p.weight }} г</span></li>
+      </ul>
+
+      <div class="product-detail__tags">
+        @for (tag of p.tags; track tag) {
+        <span class="product-detail__tag">{{ tag }}</span>
+        }
+      </div>
+    </div>
+  </div>
+</article>
+}
