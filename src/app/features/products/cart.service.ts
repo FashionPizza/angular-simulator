@@ -1,3 +1,5 @@
+import { EMPTY, Observable, Subject } from 'rxjs';
+import { catchError, concatMap, tap } from 'rxjs';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { LoaderService } from '../../loader.service';
 import { MessageService } from '../../message.service';
@@ -21,10 +23,16 @@ export class CartService {
   readonly total = computed(() => this.subtotal() + this.tax());
 
   private cartId = signal<number | null>(null);
+  private syncQueue$ = new Subject<void>();
 
   private cartApiService = inject(CartApiService);
   private loaderService = inject(LoaderService);
   private messageService = inject(MessageService);
+
+  constructor() {
+    this.syncQueue$.pipe(concatMap(() => this.performSync()))
+      .subscribe();
+  }
 
   loadCart(): void {
     this.loaderService.showLoader();
@@ -108,7 +116,7 @@ export class CartService {
   // HttpClient здесь не используется, весь обмен с сервером через CartApiService.
   // Локальное состояние обновляется сразу, а запрос подтверждает его на сервере:
   // без корзины создаём новую, с корзиной — полностью заменяем её состав (merge: false).
-  private syncWithServer(): void {
+  private performSync(): Observable<ICart> {
     const products: ICartProductInput[] = this.items().map((item) => ({
       id: item.id,
       quantity: item.quantity,
@@ -116,15 +124,22 @@ export class CartService {
 
     const cartId = this.cartId();
 
-    const request =
+    const request$ =
       cartId === null
         ? this.cartApiService.createCart(CART_USER_ID, products)
         : this.cartApiService.updateCart(cartId, products);
 
-    request.subscribe({
-      next: (cart) => this.cartId.set(cart.id),
-      error: () => this.messageService.showError('Не удалось синхронизировать корзину'),
-    });
+    return request$.pipe(
+      tap((cart) => this.cartId.set(cart.id)),
+      catchError(() => {
+        this.messageService.showError('Не удалось синхронизировать корзину');
+        return EMPTY;
+      }),
+    );
+  }
+
+  private syncWithServer(): void {
+    this.syncQueue$.next();
   }
 
 }
