@@ -1,0 +1,109 @@
+<section class="products">
+  <div class="products__header">
+    <h1 class="products__title">Товары</h1>
+    <p-button
+      label="Корзина"
+      icon="pi pi-shopping-cart"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="goToCart()"
+    />
+  </div>
+
+  <div class="products__filters">
+    <input
+      pInputText
+      class="products__search"
+      placeholder="Поиск"
+      [ngModel]="productService.search()"
+      (ngModelChange)="productService.setSearch($event)"
+    />
+
+    <p-select
+      class="products__filter"
+      [options]="productService.categories()"
+      optionLabel="name"
+      optionValue="slug"
+      placeholder="Все категории"
+      [showClear]="true"
+      [ngModel]="productService.selectedCategory()"
+      (ngModelChange)="productService.setCategory($event)"
+    />
+
+    <p-select
+      class="products__filter"
+      [options]="sortFields"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Сортировка"
+      [ngModel]="productService.sortField()"
+      (ngModelChange)="productService.setSortField($event)"
+    />
+
+    <p-select
+      class="products__filter"
+      [options]="sortOrders"
+      optionLabel="label"
+      optionValue="value"
+      [ngModel]="productService.sortOrder()"
+      (ngModelChange)="productService.setSortOrder($event)"
+    />
+  </div>
+
+  @if (productService.loading()) {
+  <div class="products__grid">
+    @for (skeleton of skeletons; track skeleton) {
+    <div class="products__card products__card--skeleton">
+      <p-skeleton height="200px" borderRadius="8px" />
+      <p-skeleton height="1.4rem" width="85%" />
+      <p-skeleton height="1rem" width="50%" />
+      <p-skeleton height="1.6rem" width="40%" />
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="products__grid">
+    @for (product of productService.products(); track product.id) {
+    <article
+      class="products__card"
+      tabindex="0"
+      (click)="openProduct(product)"
+      (keydown.enter)="openProduct(product)"
+    >
+      <img class="products__image" [src]="product.thumbnail" [alt]="product.title" />
+      <h3 class="products__name">{{ product.title }}</h3>
+      <div class="products__card-meta">
+        <span class="products__category">{{ product.category }}</span>
+        <span class="products__rating"><i class="pi pi-star-fill"></i> {{ product.rating }}</span>
+      </div>
+      <div class="products__card-footer">
+        <span class="products__price"
+          >{{ product.price | currency: 'USD' : 'symbol' : '1.2-2' }}</span
+        >
+        <span class="products__stock">В наличии: {{ product.stock }}</span>
+      </div>
+      <p-button
+        label="В корзину"
+        icon="pi pi-shopping-cart"
+        styleClass="products__cart-button"
+        (onClick)="addToCart(product, $event)"
+      />
+    </article>
+    }
+  </div>
+
+  @if (!productService.products().length) {
+  <p class="products__empty">По запросу ничего не найдено</p>
+  } }
+
+  <p-paginator
+    [first]="productService.skip()"
+    [rows]="productService.pageSize()"
+    [totalRecords]="productService.total()"
+    [rowsPerPageOptions]="pageSizes"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Страница {currentPage} из {totalPages}, всего {totalRecords}"
+    paginatorLocale="ru"
+    (onPageChange)="onPageChange($event)"
+  />
+</section>

@@ -57,6 +57,8 @@ export class HeaderComponent implements OnDestroy {
     { label: 'Главная', path: '/', exact: true },
     { label: 'Пользователи', path: '/users', exact: false },
     { label: 'Посты', path: '/posts', exact: false },
+    { label: 'Товары', path: '/products', exact: false },
+    { label: 'Корзина', path: '/cart', exact: false },
   ];
 
   private readonly authService = inject(AuthService);
